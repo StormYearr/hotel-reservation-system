@@ -33,7 +33,7 @@ class HotelTariffCalculator:
 
         total = (nightly_base + nightly_meal) * nights
         if guest.is_vip:
-            total *= 0.85  # 15% VIP guest discount (applied on base + meal)
+            total *= 0.85 # this is the fixed version of the VIP discount
 
         return round(total, 2)
 
