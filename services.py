@@ -12,8 +12,8 @@ from models import (
 class HotelTariffCalculator:
     MEAL_SURCHARGES = {
         MealPlan.ROOM_ONLY: 0.0,
-        MealPlan.BED_AND_BREAKFAST: 15.0,
-        MealPlan.ALL_INCLUSIVE: 50.0
+        MealPlan.BED_AND_BREAKFAST: 20.0,
+        MealPlan.ALL_INCLUSIVE: 60.0
     }
 
     CATEGORY_MULTIPLIERS = {
@@ -33,7 +33,7 @@ class HotelTariffCalculator:
 
         total = (nightly_base + nightly_meal) * nights
         if guest.is_vip:
-            total *= 0.85  # 15% VIP guest discount
+            total *= 0.85  # 15% VIP guest discount (applied on base + meal)
 
         return round(total, 2)
 
