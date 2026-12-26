@@ -8,7 +8,8 @@ class RoomCategory(Enum):
     STANDARD = "standard"
     DELUXE = "deluxe"
     SUITE = "suite"
-
+    PRESIDENTIAL_SUITE = "presidential_suite"
+    
 class MealPlan(Enum):
     ROOM_ONLY = "room_only"
     BED_AND_BREAKFAST = "bed_and_breakfast"
