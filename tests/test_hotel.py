@@ -1,7 +1,7 @@
 import pytest
 from datetime import date
 from exceptions import ValidationError, ExceedsMaxOccupancyError, RoomOccupiedError, InvalidCheckInError
-from models import RoomCategory, MealPlan, ReservationStatus
+from models import HotelRoom, RoomCategory, MealPlan, ReservationStatus
 from services import HotelTariffCalculator, ReservationManager
 
 @pytest.mark.parametrize("category,meal,nights,is_vip,expected", [
@@ -71,3 +71,66 @@ def test_early_check_in_blocked(deluxe_room, standard_guest):
     # Attempt checking in on June 8th
     with pytest.raises(InvalidCheckInError):
         manager.check_in_guest(res.id, current_date=date(2025, 6, 8))
+
+
+def test_booking_4_guests_in_2_person_room_raises(standard_guest):
+    manager = ReservationManager()
+    room = HotelRoom(
+        room_number="101",
+        category=RoomCategory.STANDARD,
+        base_rate_per_night=80.0,
+        max_guests=2,
+        is_ready_for_checkin=True
+    )
+    manager.register_room(room)
+
+    with pytest.raises(ExceedsMaxOccupancyError):
+        manager.create_reservation(
+            room_number="101",
+            guest=standard_guest,
+            check_in=date(2025, 7, 1),
+            check_out=date(2025, 7, 4),
+            guests_count=4,
+            meal=MealPlan.ROOM_ONLY
+        )
+
+
+def test_early_check_in_before_start_date_raises(deluxe_room, standard_guest):
+    manager = ReservationManager()
+    manager.register_room(deluxe_room)
+
+    reservation = manager.create_reservation(
+        room_number=deluxe_room.room_number,
+        guest=standard_guest,
+        check_in=date(2025, 7, 10),
+        check_out=date(2025, 7, 15),
+        guests_count=2,
+        meal=MealPlan.BED_AND_BREAKFAST
+    )
+
+    with pytest.raises(InvalidCheckInError):
+        manager.check_in_guest(reservation.id, current_date=date(2025, 7, 8))
+
+
+def test_check_in_when_room_not_cleaned_raises(standard_guest):
+    manager = ReservationManager()
+    dirty_room = HotelRoom(
+        room_number="205",
+        category=RoomCategory.STANDARD,
+        base_rate_per_night=80.0,
+        max_guests=2,
+        is_ready_for_checkin=False
+    )
+    manager.register_room(dirty_room)
+
+    reservation = manager.create_reservation(
+        room_number="205",
+        guest=standard_guest,
+        check_in=date(2025, 7, 10),
+        check_out=date(2025, 7, 12),
+        guests_count=1,
+        meal=MealPlan.ROOM_ONLY
+    )
+
+    with pytest.raises(InvalidCheckInError):
+        manager.check_in_guest(reservation.id, current_date=date(2025, 7, 10))
