@@ -17,6 +17,7 @@ def test_tariff_calculation(category, meal, nights, is_vip, expected, deluxe_roo
     tariff = HotelTariffCalculator.calculate_total_tariff(deluxe_room, meal, nights, standard_guest)
     assert tariff == expected
 
+
 def test_exceeding_max_occupancy_raises(deluxe_room, standard_guest):
     manager = ReservationManager()
     manager.register_room(deluxe_room)
