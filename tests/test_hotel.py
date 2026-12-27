@@ -5,9 +5,10 @@ from models import HotelRoom, RoomCategory, MealPlan, ReservationStatus
 from services import HotelTariffCalculator, ReservationManager
 
 @pytest.mark.parametrize("category,meal,nights,is_vip,expected", [
-    (RoomCategory.STANDARD, MealPlan.ROOM_ONLY, 2, False, 160.0),
-    (RoomCategory.DELUXE, MealPlan.BED_AND_BREAKFAST, 1, False, 155.0),
-    (RoomCategory.STANDARD, MealPlan.ROOM_ONLY, 2, True, 136.0), # 15% VIP discount
+    (RoomCategory.STANDARD, MealPlan.ROOM_ONLY, 2, False, 160.0),          # (80*1.0 + 0) * 2
+    (RoomCategory.DELUXE, MealPlan.BED_AND_BREAKFAST, 1, False, 132.0),    # (80*1.4 + 20) * 1
+    (RoomCategory.SUITE, MealPlan.ALL_INCLUSIVE, 2, False, 472.0),         # (80*2.2 + 60) * 2
+    (RoomCategory.STANDARD, MealPlan.ROOM_ONLY, 2, True, 136.0),           # 160 * 0.85 (VIP)
 ])
 def test_tariff_calculation(category, meal, nights, is_vip, expected, deluxe_room, standard_guest):
     deluxe_room.category = category
