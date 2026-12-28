@@ -136,3 +136,26 @@ def test_check_in_when_room_not_cleaned_raises(standard_guest):
 
     with pytest.raises(InvalidCheckInError):
         manager.check_in_guest(reservation.id, current_date=date(2025, 7, 10))
+
+
+@pytest.mark.xfail(reason="Late check-out is not implemented yet")
+def test_late_check_out_adds_fee_to_reservation_total(deluxe_room, standard_guest):
+    manager = ReservationManager()
+    manager.register_room(deluxe_room)
+
+    reservation = manager.create_reservation(
+        room_number=deluxe_room.room_number,
+        guest=standard_guest,
+        check_in=date(2025, 7, 10),
+        check_out=date(2025, 7, 12),
+        guests_count=1,
+        meal=MealPlan.ROOM_ONLY
+    )
+    manager.check_in_guest(reservation.id, current_date=date(2025, 7, 10))
+    original_total = reservation.total_amount
+    expected_late_checkout_fee = 50.0
+
+    manager.check_out_guest(reservation.id, current_date=date(2025, 7, 13))
+
+    assert reservation.status is ReservationStatus.CHECKED_OUT
+    assert reservation.total_amount == original_total + expected_late_checkout_fee
